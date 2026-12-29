@@ -92,6 +92,22 @@ describe("real Duet 3 Mini 5+ with nothing on the CAN bus", () => {
 	});
 });
 
+describe("supply voltage range", () => {
+	it.each([
+		["3.1", "24.0", "45.0", "vinSwing"], ["18.0", "24.0", "24.1", "vinSwing"], ["23.9", "24.0", "30.0", "vinSwing"],
+		["23.9", "26.1", "26.2", "vinInfo"], ["20.0", "24.0", "28.0", "vinInfo"],
+	])("min %s, now %s, max %s gives %s", (min, cur, max, code) => {
+		const found = codes(`Diagnostics for board 20:\nVIN voltage: min ${min}, current ${cur}, max ${max}`).filter((c) => c.startsWith("vin"));
+		expect(found).toEqual([code]);
+	});
+
+	it("does not repeat a missing supply", () => {
+		const found = codes(MB6HC_STANDALONE.replace(/Supply voltage: .*/, "Supply voltage: min 0.1, current 0.2, max 24.0, under voltage events: 0, over voltage events: 0, power good: no"));
+		expect(found).toContain("powerNotGood");
+		expect(found).not.toContain("vinSwing");
+	});
+});
+
 describe("driver counters", () => {
 	it.each([["0", "1", false], ["0", "2", true], ["1", "1", true]])("read %s write %s warns: %s", (r, w, warns) => {
 		const text = `Diagnostics for board 20:\nDriver 0: pos 0, 80.0 steps/mm, ok, SG min 0, read errors ${r}, write errors ${w}, ifcnt 9, reads 9, writes 9, timeouts 0, DMA errors 0`;

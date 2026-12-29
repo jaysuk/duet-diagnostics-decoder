@@ -12,7 +12,7 @@ Frontend only: no SBC component, so it behaves the same standalone and in SBC mo
 
 ## Rules
 - Every parser and threshold cites the firmware function that prints or defines it. Verify before adding one;
-  use Info when the source gives no threshold.
+  use Info when the source gives no threshold. Exceptions, chosen from real reports: `VIN_SWING`, `RECENT_CRASH_SECONDS`.
 - Parsers look for one line shape each, so unknown, missing and reordered lines are harmless. Never drop text.
 - A healthy report must produce no Problem or Worth checking findings (tested).
 - Machine requests only on a button press, one at a time. Write only under `0:/sys/DiagnosticsDecoder/`.

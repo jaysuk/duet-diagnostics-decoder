@@ -11,7 +11,7 @@ export const LEVEL_ORDER: Array<Level> = ["problem", "check", "normal", "info"];
 export const FINDING_CODES = [
 	"incomplete", "resetWatchdog", "resetBrownout", "resetInfo", "crashReset", "deliberateReset", "errorStatus",
 	"configError", "ramLow", "ramInfo", "stackExhausted", "heapBad", "outputBuffersFull", "vinUnder", "vinOver",
-	"powerNotGood", "v12Under", "vinInfo", "mcuTempInfo", "driverShort", "driverOverTemp", "driverTempWarning",
+	"powerNotGood", "v12Under", "vinSwing", "vinInfo", "mcuTempInfo", "driverShort", "driverOverTemp", "driverTempWarning",
 	"driverOpenLoad", "driverOpenLoadStandstill", "driverExternal", "driverPositionFailed", "driverPositionWarning",
 	"driverError", "driverStalled", "driverComms", "driverStepFail", "driversOk", "stepErrors", "hiccups",
 	"lookaheadErrors", "underruns", "stepsLate", "canLost", "canBusOff", "canErrors", "canTimeouts", "canShutdowns",
@@ -42,6 +42,12 @@ export const ERROR_BITS: Array<[number, string]> = [
 ];
 /** A crash older than this is shown as "worth checking" instead of "problem". Presentation choice, not a firmware limit. */
 export const RECENT_CRASH_SECONDS = 24 * 3600;
+
+/**
+ * Supply more than this far from its present value is worth checking. Presentation choice, not a firmware limit:
+ * healthy real reports stay within 9 %, the one bad supply seen ranged from 3.1 to 45 V around 24 V.
+ */
+export const VIN_SWING = 0.2;
 
 /** Seconds between the saved software reset and the time the report was taken, or null. */
 export function crashAge(f: Facts): number | null {
@@ -123,7 +129,12 @@ export function findingsFor(report: Report): Array<Finding> {
 	positive(f.vinOver, "problem", "vinOver");
 	positive(f.v12Under, "check", "v12Under");
 	if (f.powerGood && !f.powerGood.value) push("check", "powerNotGood", f.powerGood.line);
-	if (f.vin) push("info", "vinInfo", f.vin.line, { min: f.vin.min, cur: f.vin.cur, max: f.vin.max });
+	if (f.vin) {
+		const { min, cur, max, line } = f.vin;
+		// With no power at all the "power not good" finding already says what matters.
+		const swing = f.powerGood?.value !== false && (min < cur * (1 - VIN_SWING) || max > cur * (1 + VIN_SWING));
+		push(swing ? "check" : "info", swing ? "vinSwing" : "vinInfo", line, { min, cur, max, percent: VIN_SWING * 100 });
+	}
 	if (f.mcuTemp) push("info", "mcuTempInfo", f.mcuTemp.line, { min: f.mcuTemp.min, cur: f.mcuTemp.cur, max: f.mcuTemp.max });
 
 	let healthyDrivers = 0;
