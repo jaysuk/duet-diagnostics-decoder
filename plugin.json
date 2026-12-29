@@ -1,0 +1,16 @@
+{
+	"id": "DiagnosticsDecoder",
+	"name": "Diagnostics Decoder",
+	"author": "James Skitt",
+	"version": "0.1.0",
+	"license": "GPL-3.0-or-later",
+	"homepage": "https://github.com/jaysuk/duet-diagnostics-decoder",
+	"dwcVersion": "auto-major",
+	"tags": [
+		"diagnostics",
+		"m122",
+		"support",
+		"troubleshooting",
+		"report"
+	]
+}

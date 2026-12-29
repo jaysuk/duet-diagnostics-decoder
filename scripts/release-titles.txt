@@ -1,0 +1,10 @@
+# GitHub Release titles for duet-diagnostics-decoder, one per line (blank lines and # comments ignored).
+# Picked by version index (semver-sorted), wrapping if it runs out. Diagnostics puns.
+Symptom Checker
+Read Between the Lines
+Second Opinion
+Vital Signs
+Code Breaker
+Clean Bill of Health
+Full Physical
+Differential Diagnosis
