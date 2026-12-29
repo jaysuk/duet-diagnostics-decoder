@@ -5,7 +5,7 @@ Frontend only: no SBC component, so it behaves the same standalone and in SBC mo
 
 ## Layout
 - `src/model/` pure logic: `clean`/`split` (paste handling), `parse` (line to facts), `findings`, `capture`,
-  `snapshot`, `compare`, `redact`, `exporter`.
+  `snapshot`, `compare`, `redact`, `exporter`, `explain` (line-by-line view; words in `lines.*` of en.json).
 - `src/components/` thin Vue; `src/i18n/en.json` holds every string.
 - `src/__tests__/fixtures/samples.ts` synthetic M122 text built from firmware format strings.
 - `src/__tests__/fixtures/kraken.ts`, `mini5plus.ts` real 3.7.1 reports (STM32 + RP2040 toolboard; Mini 5+), identifiers removed.
@@ -15,6 +15,7 @@ Frontend only: no SBC component, so it behaves the same standalone and in SBC mo
   use Info when the source gives no threshold. Exceptions, chosen from real reports: `VIN_SWING`, `RECENT_CRASH_SECONDS`.
 - Parsers look for one line shape each, so unknown, missing and reordered lines are harmless. Never drop text.
 - A healthy report must produce no Problem or Worth checking findings (tested).
+- Codes sent to read details use `sendCode(code, false, false)` (logReply false), so DWC shows no notifications.
 - Machine requests only on a button press, one at a time. Write only under `0:/sys/DiagnosticsDecoder/`.
 
 ## Commands

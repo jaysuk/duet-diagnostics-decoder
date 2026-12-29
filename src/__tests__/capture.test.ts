@@ -22,7 +22,9 @@ describe("capture", () => {
 		let max = 0;
 		const sent: Array<string> = [];
 		const machine = {
-			async sendCode(code: string) {
+			async sendCode(code: string, fromInput?: boolean, logReply?: boolean) {
+				// logReply false: reading a report must not pop up notifications in DWC.
+				expect([fromInput, logReply]).toEqual([false, false]);
 				sent.push(code);
 				max = Math.max(max, ++active);
 				await Promise.resolve();
