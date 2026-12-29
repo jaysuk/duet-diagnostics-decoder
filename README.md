@@ -6,6 +6,7 @@ It works on standalone boards and with an SBC, because it has no SBC-side compon
 
 ## What it does
 - **Capture**: sends `M122`, then `M122 B<address>` for each CAN board, one at a time, with progress and cancel.
+  With another browser or app connected it waits about 9 seconds between boards, so replies do not get mixed up.
   It asks first if a job is running. A board that fails or times out does not stop the others.
 - **Paste**: decodes M122 text from any machine, including several boards, without a connection.
 - **Findings**: Problem, Worth checking, Normal or Info, each with the line that caused it, what it means and what to try.

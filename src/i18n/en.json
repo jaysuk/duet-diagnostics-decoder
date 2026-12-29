@@ -11,6 +11,7 @@
 		"disconnected": "Not connected to a machine. You can still use the Paste tab.",
 		"button": "Capture M122 from all boards",
 		"cancel": "Stop after this board",
+		"waiting": "Another browser or app is connected, so this waits a few seconds between boards to let the machine free its memory.",
 		"progress": "Sending {command} ({done} of {total} boards done)",
 		"empty": "Nothing captured yet.",
 		"result": "Latest capture",

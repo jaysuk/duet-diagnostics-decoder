@@ -12,6 +12,7 @@
 		</div>
 		<template v-if="busy">
 			<div class="mb-1">{{ t("capture.progress", { done, total, command }) }}</div>
+			<div v-if="waiting" class="mb-1 text-medium-emphasis">{{ t("capture.waiting") }}</div>
 			<v-progress-linear :model-value="total ? (done / total) * 100 : 0" color="primary" class="mb-3" />
 		</template>
 		<v-alert v-for="b in failed" :key="b.address" type="error" variant="tonal" class="mb-2">
@@ -54,6 +55,7 @@ const confirmJob = ref(false);
 const done = ref(0);
 const total = ref(0);
 const command = ref("");
+const waiting = ref(false);
 const failed = computed(() => latest.value?.boards.filter((b) => !b.ok) ?? []);
 
 onBeforeUnmount(() => { cancelRequested.value = true; });
@@ -71,7 +73,9 @@ async function run(): Promise<void> {
 		const targets = boardTargets(machine.model);
 		total.value = targets.length;
 		const boards = await captureBoards(machine, targets, {
-			cancelled: () => cancelRequested.value || !machine.isConnected,
+			cancelled: () => cancelRequested.value,
+			connected: () => machine.isConnected,
+			onWaiting: (on) => { waiting.value = on; },
 			onProgress: (n, _total, next) => { done.value = n; command.value = commandFor(next.address); },
 		});
 		if (boards.length) {

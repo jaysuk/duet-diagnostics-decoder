@@ -96,10 +96,16 @@ describe("Diagnostics Decoder page", () => {
 	});
 
 	it("reports a failed board and still shows the others", async () => {
+		vi.useFakeTimers();
 		machine.replies = { M122: MB6HC_STANDALONE };
 		const w = mountInDwc(DiagnosticsDecoder);
 		await byTest(w, "capture").trigger("click");
+		await vi.advanceTimersByTimeAsync(1000);
+		expect(w.text()).toContain("plugins.diagnosticsDecoder.capture.waiting");
+		await vi.advanceTimersByTimeAsync(9000);
+		vi.useRealTimers();
 		await flushPromises();
+		expect(machine.codes).toEqual(["M122", "M122 B121", "M122 B121"]);
 		expect(w.text()).toContain("plugins.diagnosticsDecoder.capture.failed");
 		expect(w.text()).toContain("plugins.diagnosticsDecoder.capture.result");
 	});

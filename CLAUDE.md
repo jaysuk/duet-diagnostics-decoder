@@ -16,6 +16,8 @@ Frontend only: no SBC component, so it behaves the same standalone and in SBC mo
 - Parsers look for one line shape each, so unknown, missing and reordered lines are harmless. Never drop text.
 - A healthy report must produce no Problem or Worth checking findings (tested).
 - Codes sent to read details use `sendCode(code, false, false)` (logReply false), so DWC shows no notifications.
+- RRF keeps replies until every HTTP session has read them, so with two clients a reply can hold (or be) another
+  board's report. Always go through `reportOf`, and keep the wait in `captureBoards`.
 - Machine requests only on a button press, one at a time. Write only under `0:/sys/DiagnosticsDecoder/`.
 
 ## Commands
