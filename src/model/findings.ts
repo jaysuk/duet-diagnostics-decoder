@@ -9,7 +9,7 @@ export type Level = "problem" | "check" | "normal" | "info";
 export const LEVEL_ORDER: Array<Level> = ["problem", "check", "normal", "info"];
 
 export const FINDING_CODES = [
-	"incomplete", "resetWatchdog", "resetBrownout", "resetInfo", "crashReset", "deliberateReset", "errorStatus",
+	"incomplete", "resetWatchdog", "resetBrownout", "resetInfo", "crashReset", "crashPartial", "crashTest", "deliberateReset", "errorStatus",
 	"configError", "ramLow", "ramInfo", "stackExhausted", "heapBad", "outputBuffersFull", "vinUnder", "vinOver",
 	"powerNotGood", "v12Under", "vinSwing", "vinInfo", "mcuTempInfo", "driverShort", "driverOverTemp", "driverTempWarning",
 	"driverOpenLoad", "driverOpenLoadStandstill", "driverExternal", "driverPositionFailed", "driverPositionWarning",
@@ -99,6 +99,10 @@ export function findingsFor(report: Report): Array<Finding> {
 		// SoftwareResetReason::user is M999 and ::erase is the firmware erase command (SoftwareReset.h).
 		if (sr.reason === "User" || sr.reason === "Erase") {
 			push("normal", "deliberateReset", sr.line, params);
+		} else if (sr.deliberate) {
+			push("normal", "crashTest", sr.line, params);
+		} else if (f.crash?.partial) {
+			push("check", "crashPartial", sr.line, params);
 		} else {
 			const justNow = f.resetCause?.value === "software" && f.uptime !== undefined && age !== null && age - f.uptime.value < 120;
 			push(justNow || (age !== null && age < RECENT_CRASH_SECONDS) ? "problem" : "check", "crashReset", sr.line, params);

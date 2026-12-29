@@ -5,6 +5,7 @@
 			<v-alert v-for="r in incomplete" :key="`inc-${r.address}`" type="warning" variant="tonal" class="mb-3">
 				{{ t("report.incomplete", { board: boardLabel(r.address, t), missing: r.missing.join(", ") }) }}
 			</v-alert>
+			<CrashDetails :decoded="decoded" />
 			<v-btn-toggle v-model="view" mandatory color="primary" variant="outlined" density="comfortable" class="mb-3">
 				<v-btn value="findings">{{ t("lineView.findings") }}</v-btn>
 				<v-btn value="lines">{{ t("lineView.lines") }}</v-btn>
@@ -40,6 +41,7 @@ import { computed, ref } from "vue";
 import { boardLabel } from "../model/exporter";
 import { allFindings } from "../model/findings";
 import type { Decoded } from "../model/parse";
+import CrashDetails from "./CrashDetails.vue";
 import FindingsList from "./FindingsList.vue";
 import LinesView from "./LinesView.vue";
 import { t } from "./useT";

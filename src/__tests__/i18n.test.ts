@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import en from "../i18n/en.json";
 import { COMPARE_FIELDS } from "../model/compare";
 import { LINE_RULES, SECTION_KEYS, TASK_NAMES } from "../model/explain";
+import { ADDRESS_AREAS, CRASH_MODULES, CRASH_REASONS, FAULT_FLAGS } from "../model/crash";
 import { FINDING_CODES, LEVEL_ORDER } from "../model/findings";
 
 const lookup = (key: string) => key.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], en);
@@ -38,6 +39,10 @@ describe("i18n", () => {
 			...LINE_RULES.flatMap((r) => ["what", ...(r.parts ?? []).map(([name]) => name)].map((p) => `lines.${r.key}.${p}`)),
 			...[...TASK_NAMES, "other"].map((n) => `tasks.${n}`),
 			...SECTION_KEYS.map((n) => `lineSections.${n}`),
+			...[...CRASH_REASONS, "other"].map((r) => `crash.reasons.${r}`),
+			...FAULT_FLAGS.map(([, f]) => `crash.flags.${f}`),
+			...ADDRESS_AREAS.map((a) => `crash.areas.${a}`),
+			...[...CRASH_MODULES, "other"].map((m) => `crash.modules.${m}`),
 			...LEVEL_ORDER.map((l) => `levels.${l}`),
 			...COMPARE_FIELDS.map((f) => `compare.fields.${f.key}`),
 			...["before", "after"].map((s) => `compare.only.${s}`),

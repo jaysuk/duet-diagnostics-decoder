@@ -5,7 +5,8 @@ Frontend only: no SBC component, so it behaves the same standalone and in SBC mo
 
 ## Layout
 - `src/model/` pure logic: `clean`/`split` (paste handling), `parse` (line to facts), `findings`, `capture`,
-  `snapshot`, `compare`, `redact`, `exporter`, `explain` (line-by-line view; words in `lines.*` of en.json).
+  `snapshot`, `compare`, `redact`, `exporter`, `explain` (line-by-line view; words in `lines.*` of en.json),
+  `crash` (saved crash record; words in `crash.*`).
 - `src/components/` thin Vue; `src/i18n/en.json` holds every string.
 - `src/__tests__/fixtures/samples.ts` synthetic M122 text built from firmware format strings.
 - `src/__tests__/fixtures/kraken.ts`, `mini5plus.ts` real 3.7.1 reports (STM32 + RP2040 toolboard; Mini 5+), identifiers removed.

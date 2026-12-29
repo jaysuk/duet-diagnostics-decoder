@@ -1,5 +1,6 @@
 /** Build the forum post (Markdown) and the JSON bundle. Pure; the caller supplies the translator. */
 import { EXPORT_SCHEMA } from "./constants";
+import { crashRows } from "./crash";
 import { allFindings, countByLevel, type Finding, LEVEL_ORDER } from "./findings";
 import type { Decoded } from "./parse";
 import { redact } from "./redact";
@@ -41,6 +42,10 @@ export function toMarkdown(decoded: Decoded, t: Translate, opts: ExportOptions):
 	for (const level of ["problem", "check"] as const) {
 		const at = findings.filter((f) => f.level === level);
 		if (at.length) out.push(`#### ${t(`levels.${level}`)}`, "", ...at.map((f) => findingLine(f, t)), "");
+	}
+	for (const r of decoded.reports) {
+		const c = r.facts.crash;
+		if (c) out.push(`### ${t("crash.title")}: ${boardLabel(r.address, t)}`, "", ...crashRows(c).map((x) => `- ${t(x.label)} \`${x.value}\`: ${t(x.text, x.params)}`), "");
 	}
 	out.push(`### ${t("export.raw")}`, "");
 	for (const r of decoded.reports) out.push(fence(r.raw), "");

@@ -10,6 +10,8 @@ It works on standalone boards and with an SBC, because it has no SBC-side compon
   It asks first if a job is running. A board that fails or times out does not stop the others.
 - **Paste**: decodes M122 text from any machine, including several boards, without a connection.
 - **Findings**: Problem, Worth checking, Normal or Info, each with the line that caused it, what it means and what to try.
+- **Crash details**: decodes the saved crash record: what the reason means, what was running, and the code addresses a
+  developer needs. It cannot name the function that crashed; that needs the map file of that firmware build.
 - **Line by line**: every line of the report with a plain explanation, and what each number in it means.
 - **Snapshots**: saves captures to `0:/sys/DiagnosticsDecoder/`, with notes, and compares two of them.
 - **Export**: Markdown for a forum post or a JSON bundle, with private identifiers hidden by default and a preview.

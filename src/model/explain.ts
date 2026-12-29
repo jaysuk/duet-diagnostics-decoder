@@ -42,7 +42,7 @@ export const LINE_RULES: Array<Rule> = [
 	{ key: "lastReset", re: /^Last reset /, parts: [["ago", /\d+:\d+:\d+ ago/], ["cause", /cause: .*/]] },
 	{ key: "noSoftwareReset", re: /^Last software reset (?:data|details) not available/ },
 	{ key: "softwareReset", re: /^Last software reset /, parts: [["when", /^Last software reset at \S+ \S+(?=,)/], ["user", /reason: User/], ["fault", /reason: (?!User)[^,]+/], ["spinning", /\w+ spinning/], ["ram", /available RAM \d+/], ["slot", /slot \d+/]] },
-	{ key: "resetCode", re: /^Software reset code /, parts: [["code", /code 0x\w+/], ["registers", /HFSR .* SP 0x\w+/], ["task", /Task \S+/]] },
+	{ key: "resetCode", re: /^Software reset code /, parts: [["code", /code 0x\w+/], ["registers", /(?:HFSR|ICSR) .*SP 0x\w+/], ["task", /Task \S+/], ["stack", /Freestk .*/]] },
 	{ key: "stackDump", re: /^Stack:/ },
 	{ key: "errorStatus", re: /^Error status:/ },
 	{ key: "auxErrors", re: /^Aux\d+ errors/ },

@@ -4,6 +4,7 @@
  * Each block cites the code that prints the line.
  */
 import type { Line } from "./clean";
+import { type Crash, decodeCrash } from "./crash";
 import { rawText, sectionsOf, splitReports, type RawReport, type ReportKind, type Section, type SplitResult } from "./split";
 
 export interface MinCurMax { min: number; cur: number; max: number; line: string }
@@ -43,6 +44,8 @@ export interface Facts {
 	uptime?: Seen<number>;
 	resetCause?: Seen<string>;
 	softwareReset?: SoftwareReset;
+	/** Decoded crash record; absent when the last software reset was requested. */
+	crash?: Crash;
 	dateTime?: string;
 	errorStatus?: Seen<number>;
 	configError?: Seen<string>;
@@ -332,6 +335,8 @@ export function missingParts(kind: ReportKind, sections: Array<Section>, facts: 
 export function toReport(r: RawReport): Report {
 	const sections = sectionsOf(r.lines);
 	const facts = parseFacts(sections);
+	const crash = decodeCrash(r.lines.map((l) => l.text).filter(Boolean));
+	if (crash) facts.crash = crash;
 	return {
 		kind: r.kind,
 		address: r.address,
