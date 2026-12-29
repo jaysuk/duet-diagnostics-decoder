@@ -32,7 +32,7 @@ Open **Plugins, Diagnostics Decoder**. Note that reading M122 resets several cou
   other free text are not removed; read the preview before sharing.
 - Snapshots are stored unredacted on the machine.
 - Older firmware formats are handled where known; unrecognised lines are shown as raw text.
-- The test samples are synthetic, built from the firmware source. Not tested on hardware.
+- The test samples are real reports from two boards on RepRapFirmware 3.7.1, plus synthetic ones built from the firmware source.
 
 ## Requirements
 Duet Web Control 3.7.
