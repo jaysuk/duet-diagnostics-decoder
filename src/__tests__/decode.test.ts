@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { cleanLine } from "../model/clean";
 import { allFindings, countByLevel, crashAge } from "../model/findings";
 import { decode } from "../model/parse";
+import { KRAKEN_371, SB2040_371 } from "./fixtures/kraken";
 import { DUET2_WIFI, EXPANSION_TOOL, FAULTY, MB6HC_SBC, MB6HC_STANDALONE, MINI, STM32 } from "./fixtures/samples";
 
 const codes = (text: string) => allFindings(decode(text)).map((f) => f.code);
@@ -59,6 +60,26 @@ describe("lines seen in reports posted on the Duet3D forum", () => {
 	it("reads the driver counters of newer expansion firmware", () => {
 		const d = decode("Diagnostics for board 20:\nDriver 0: pos 1842043, 800.0 steps/mm, ok, SG min 0, read errors 92, write errors 1, ifcnt 196, reads 58739, writes 31, timeouts 5237, DMA errors 0, CC errors 2, failedOp 0x6f");
 		expect(d.reports[0].facts.drivers[0].commsErrors).toEqual({ "read errors": 92, "write errors": 1, timeouts: 5237, "chopper config errors": 2 });
+	});
+});
+
+describe("real STM32 machine with an RP2040 toolboard", () => {
+	const both = `${KRAKEN_371}\n${SB2040_371}`;
+	it("is complete and healthy", () => {
+		const d = decode(both);
+		expect(d.reports.map((r) => [r.address, r.missing])).toEqual([[null, []], [124, []]]);
+		expect(serious(both).map((f) => `${f.code}: ${f.seen}`)).toEqual([]);
+		expect(d.reports[1].facts).toMatchObject({ boardName: "SB2040PROMAX3", firmwareVersion: { value: "3.7.1" } });
+		expect(d.reports[0].facts.drivers.every((x) => x.status.join() === "standstill")).toBe(true);
+	});
+
+	it("still sees faults next to the driver type", () => {
+		expect(codes(KRAKEN_371.replace("Driver 3: standstill 5160", "Driver 3: standstill, phase B short to ground 5160"))).toContain("driverShort");
+		expect(codes(KRAKEN_371.replace("reads 26072, writes 17", "reads 26072, writes 17, write errors 4"))).toContain("driverComms");
+	});
+
+	it("still reports a real version difference", () => {
+		expect(codes(both.replace("firmware version 3.7.1 ", "firmware version 3.7.0 "))).toContain("firmwareMismatch");
 	});
 });
 

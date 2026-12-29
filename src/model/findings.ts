@@ -113,7 +113,8 @@ export function findingsFor(report: Report): Array<Finding> {
 	for (const t of f.tasks) {
 		if (t.freeStack <= 0) push("problem", "stackExhausted", t.line, { task: t.name, words: t.freeStack }, t.name);
 	}
-	if (f.sysStack && f.sysStack.value <= 0) push("problem", "stackExhausted", f.sysStack.line, { task: "system", words: f.sysStack.value }, "system");
+	// A healthy RP2040 board reports 0 here after days of use, so the figure says nothing on those chips.
+	if (f.sysStack && f.sysStack.value <= 0 && !f.rp) push("problem", "stackExhausted", f.sysStack.line, { task: "system", words: f.sysStack.value }, "system");
 	if (f.heapBad) push("problem", "heapBad", f.heapBad);
 	if (f.outputBuffers && f.outputBuffers.max >= f.outputBuffers.total) push("check", "outputBuffersFull", f.outputBuffers.line);
 
@@ -197,11 +198,13 @@ export function crossBoardFindings(reports: Array<Report>): Array<Finding> {
 	const main = reports.find((r) => r.kind === "main" && r.facts.firmwareVersion);
 	const mainVersion = main?.facts.firmwareVersion?.value;
 	if (!mainVersion) return [];
+	// The STM32 port numbers its own builds "3.7.1+1"; expansion boards carry the plain version.
+	const base = (v: string) => v.replace(/\+\d+$/, "");
 	const minor = (v: string) => v.split(".").slice(0, 2).join(".");
 	const out: Array<Finding> = [];
 	for (const r of reports) {
 		const v = r.facts.firmwareVersion;
-		if (r.kind !== "expansion" || !v || v.value === mainVersion) continue;
+		if (r.kind !== "expansion" || !v || base(v.value) === base(mainVersion)) continue;
 		out.push({
 			id: ["firmwareMismatch", r.address ?? "main", ""].join("|"),
 			level: minor(v.value) === minor(mainVersion) ? "check" : "problem",

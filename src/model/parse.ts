@@ -37,6 +37,8 @@ export interface Facts {
 	electronics?: string;
 	mode?: string;
 	boardName?: string;
+	/** RP2040 or RP2350 expansion board. */
+	rp?: boolean;
 	boardId?: string;
 	uptime?: Seen<number>;
 	resetCause?: Seen<string>;
@@ -138,11 +140,13 @@ const PARSERS: Array<[RegExp, Parser]> = [
 		f.mode = m[6];
 	}],
 	// Platform::AppendBoardAndFirmwareDetails (Duet3Expansion Platform.cpp).
-	[/^Duet (\S+)(?: rev (.*?))? firmware version (\S+)(?: \(([^)]*)\))?/, (f, m, line) => {
+	// RP2040/RP2350 boards add the chip: "Duet SB2040PROMAX3 (RP2040) firmware version ...".
+	[/^Duet (\S+)(?: \([^)]*\))?(?: rev (.*?))? firmware version (\S+)(?: \(([^)]*)\))?/, (f, m, line) => {
 		f.boardName = m[1];
 		f.firmwareVersion = { value: m[3], line };
 		f.firmwareDate = m[4];
 	}],
+	[/^Duet \S+ \(RP2\d{3}[AB]?\) firmware version/, (f) => { f.rp = true; }],
 	[/^Board ID:\s*(\S+)/, (f, m) => { f.boardId = m[1]; }],
 	// Platform::Diagnostics part 0 (Platform.cpp) and Tasks::Diagnostics (Duet3Expansion Tasks.cpp; several words may follow "cause:").
 	[/^Last reset (\d+):(\d\d):(\d\d) ago, cause:\s*(.*)$/, (f, m, line) => {
@@ -257,13 +261,18 @@ function parseDriver(f: Facts, line: string, section: string): void {
 		return;
 	}
 	// StandardDriverStatus::AppendText joins words with ", "; SmartDrivers::AppendDriverStatus follows with counters.
-	const parts = rest.split(",").map((s) => s.trim());
+	// The STM32 port appends the driver type to the last status word: "standstill 5160", "ok stepdir"
+	// (Tmc51xxDriverState / Tmc22xxDriverState::AppendDriverStatus).
+	const parts = rest.split(",").map((s) => s.trim().replace(/ (?:\d{4}|stepdir)$/, ""));
 	const status = parts.filter((p) => (DRIVER_WORDS as ReadonlyArray<string>).includes(p) || p === "error");
 	const commsErrors: Record<string, number> = {};
 	const count = (name: string, value: number) => { if (value > 0) commsErrors[name] = value; };
 	// Mainboards print "r/w errs 1/2", "DMA errs", "CC errs"; Duet3Expansion spells the words out.
-	const rw = rest.match(/r\/w errs (\d+)\/(\d+)/) ?? rest.match(/read errors (\d+), write errors (\d+)/);
-	if (rw) { count("read errors", n(rw[1])); count("write errors", n(rw[2])); }
+	const rw = rest.match(/r\/w errs (\d+)\/(\d+)/);
+	const re = rw?.[1] ?? rest.match(/\bread errors (\d+)/)?.[1];
+	const we = rw?.[2] ?? rest.match(/\bwrite errors (\d+)/)?.[1];
+	if (re) count("read errors", n(re));
+	if (we) count("write errors", n(we));
 	// TMC22xx prints "timeouts %u", TMC51xx "writes %u timeouts %u".
 	const to = rest.match(/\btimeouts (\d+)/);
 	if (to) count("timeouts", n(to[1]));

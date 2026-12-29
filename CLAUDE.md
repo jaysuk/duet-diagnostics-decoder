@@ -8,6 +8,7 @@ Frontend only: no SBC component, so it behaves the same standalone and in SBC mo
   `snapshot`, `compare`, `redact`, `exporter`.
 - `src/components/` thin Vue; `src/i18n/en.json` holds every string.
 - `src/__tests__/fixtures/samples.ts` synthetic M122 text built from firmware format strings.
+- `src/__tests__/fixtures/kraken.ts` real 3.7.1 reports (STM32 mainboard, RP2040 toolboard), identifiers removed.
 
 ## Rules
 - Every parser and threshold cites the firmware function that prints or defines it. Verify before adding one;
