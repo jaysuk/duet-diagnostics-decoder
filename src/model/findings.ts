@@ -147,7 +147,7 @@ export function findingsFor(report: Report): Array<Finding> {
 		hit(/^error$/, "problem", "driverError");
 		hit(/stalled/, "info", "driverStalled");
 		const comms = Object.entries(d.commsErrors);
-		// A single write error and nothing else is what healthy expansion boards show in posted reports.
+		// A single write error and nothing else is what healthy TMC22xx boards show (posted reports, a real Mini 5+).
 		const startUpOnly = comms.length === 1 && d.commsErrors["write errors"] === 1;
 		if (comms.length && !startUpOnly) push("check", "driverComms", d.line, { driver, detail: comms.map(([k, v]) => `${k} ${v}`).join(", ") }, item);
 		if (d.stepFail) push("check", "driverStepFail", d.line, { driver }, item);

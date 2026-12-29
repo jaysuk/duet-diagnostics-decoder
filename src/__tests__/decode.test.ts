@@ -4,6 +4,7 @@ import { cleanLine } from "../model/clean";
 import { allFindings, countByLevel, crashAge } from "../model/findings";
 import { decode } from "../model/parse";
 import { KRAKEN_371, SB2040_371 } from "./fixtures/kraken";
+import { MINI5PLUS_371 } from "./fixtures/mini5plus";
 import { DUET2_WIFI, EXPANSION_TOOL, FAULTY, MB6HC_SBC, MB6HC_STANDALONE, MINI, STM32 } from "./fixtures/samples";
 
 const codes = (text: string) => allFindings(decode(text)).map((f) => f.code);
@@ -80,6 +81,14 @@ describe("real STM32 machine with an RP2040 toolboard", () => {
 
 	it("still reports a real version difference", () => {
 		expect(codes(both.replace("firmware version 3.7.1 ", "firmware version 3.7.0 "))).toContain("firmwareMismatch");
+	});
+});
+
+describe("real Duet 3 Mini 5+ with nothing on the CAN bus", () => {
+	it("is complete and healthy", () => {
+		expect(decode(MINI5PLUS_371).reports.flatMap((r) => r.missing)).toEqual([]);
+		expect(serious(MINI5PLUS_371).map((f) => `${f.code}: ${f.seen}`)).toEqual([]);
+		expect(codes(MINI5PLUS_371)).toContain("canSilent");
 	});
 });
 
